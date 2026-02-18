@@ -24,25 +24,31 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, activeCategory }) => {
         
         <div className="hidden md:flex items-center gap-8 text-sm font-semibold">
           <button 
-            onClick={() => onNavigate('Shoes')}
-            className={`transition uppercase tracking-widest text-xs font-black ${activeCategory === 'Shoes' ? 'text-red-500' : 'hover:text-red-500'}`}
+            onClick={() => onNavigate('Nike')}
+            className={`transition uppercase tracking-widest text-xs font-black ${activeCategory === 'Nike' ? 'text-red-500' : 'hover:text-red-500'}`}
           >
-            SHOES
+            NIKE
           </button>
           <button 
-            onClick={() => onNavigate('Caps')}
-            className={`transition uppercase tracking-widest text-xs font-black ${activeCategory === 'Caps' ? 'text-red-500' : 'hover:text-red-500'}`}
+            onClick={() => onNavigate('Adidas')}
+            className={`transition uppercase tracking-widest text-xs font-black ${activeCategory === 'Adidas' ? 'text-red-500' : 'hover:text-red-500'}`}
           >
-            CAPS
+            ADIDAS
+          </button>
+          <button 
+            onClick={() => onNavigate('New Era')}
+            className={`transition uppercase tracking-widest text-xs font-black ${activeCategory === 'New Era' ? 'text-red-500' : 'hover:text-red-500'}`}
+          >
+            NEW ERA
           </button>
           <button 
             onClick={() => {
-              const aboutSec = document.getElementById('about');
-              if (aboutSec) aboutSec.scrollIntoView({ behavior: 'smooth' });
+              const productsSec = document.getElementById('products-grid');
+              if (productsSec) productsSec.scrollIntoView({ behavior: 'smooth' });
             }}
             className="hover:text-red-500 transition uppercase tracking-widest text-xs font-black"
           >
-            ABOUT
+            MORE BRANDS
           </button>
           <a 
             href={`${WHATSAPP_LINK}?text=${trackOrderMessage}`}

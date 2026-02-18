@@ -50,9 +50,14 @@ const App: React.FC = () => {
 
   useEffect(() => { fetchProducts(); }, [showAdmin]);
 
+  const uniqueBrands = useMemo(() => {
+    const brands = products.map(p => p.brand);
+    return ['All', ...Array.from(new Set(brands))];
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     if (activeCategory === 'All') return products;
-    return products.filter(p => p.category === activeCategory);
+    return products.filter(p => p.brand === activeCategory);
   }, [activeCategory, products]);
 
   const [formData, setFormData] = useState({ name: '', phone: '', city: '', address: '' });
@@ -70,7 +75,7 @@ const App: React.FC = () => {
       phone: formData.phone,
       city: formData.city,
       address: formData.address,
-      price: selectedProduct?.price || 0,
+      price: 0, // Hidden price tracking
       status: 'pending',
       created_at: new Date().toISOString()
     };
@@ -93,7 +98,7 @@ const App: React.FC = () => {
       setOrderComplete(true);
       
       setTimeout(() => {
-        const message = `Assalam o Alaikum GearOX!\n\nI want to order: ${selectedProduct?.name}\n\n*Customer Details:*\nName: ${formData.name}\nPhone: ${formData.phone}\nCity: ${formData.city}\nAddress: ${formData.address}\n\nPlease send me the verification video for this item.`;
+        const message = `Assalam o Alaikum GearOX!\n\nI want to order: ${selectedProduct?.name}\n\n*Customer Details:*\nName: ${formData.name}\nPhone: ${formData.phone}\nCity: ${formData.city}\nAddress: ${formData.address}\n\nPlease confirm the price and send the verification video.`;
         const waUrl = `${WHATSAPP_LINK}?text=${encodeURIComponent(message)}`;
         window.open(waUrl, '_blank');
       }, 1500);
@@ -135,14 +140,18 @@ const App: React.FC = () => {
             <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
               <div>
                 <h2 className="text-4xl md:text-5xl font-brand italic uppercase tracking-tighter">
-                  {activeCategory === 'All' ? 'New Arrivals' : `${activeCategory} Collection`}
+                  {activeCategory === 'All' ? 'Collection' : `${activeCategory} Items`}
                 </h2>
                 <p className="text-zinc-500 font-bold uppercase tracking-widest text-xs mt-2">Authentic Used Branded Stock</p>
               </div>
-              <div className="flex gap-2 bg-zinc-900 p-1 rounded-xl border border-white/5">
-                {['All', 'Shoes', 'Caps'].map((cat) => (
-                  <button key={cat} onClick={() => setActiveCategory(cat as any)} className={`px-6 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-all ${activeCategory === cat ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'text-zinc-500 hover:text-white'}`}>
-                    {cat}
+              <div className="flex flex-wrap gap-2 bg-zinc-900 p-2 rounded-xl border border-white/5 max-w-full">
+                {uniqueBrands.map((brand) => (
+                  <button 
+                    key={brand} 
+                    onClick={() => setActiveCategory(brand)} 
+                    className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${activeCategory === brand ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'text-zinc-500 hover:text-white'}`}
+                  >
+                    {brand}
                   </button>
                 ))}
               </div>
@@ -155,7 +164,7 @@ const App: React.FC = () => {
             <div className="max-w-4xl mx-auto grid md:grid-cols-3 gap-8">
               {[
                 { step: '01', title: 'Choose Used Brand', desc: 'Browse our authentic pre-loved items.' },
-                { step: '02', title: 'Get WhatsApp Video', desc: 'Live verification of your exact item.' },
+                { step: '02', title: 'Get WhatsApp Video', desc: 'Live verification and price confirmation.' },
                 { step: '03', title: 'Pay on Delivery', desc: 'Secure COD across all Pakistan.' }
               ].map((item, idx) => (
                 <div key={idx} className="relative p-8 bg-black rounded-3xl border-b-8 border-white/10">
@@ -195,18 +204,18 @@ const App: React.FC = () => {
                 <span className="text-2xl font-bold text-zinc-500">{selectedProduct.brand}</span>
                 <span className="bg-zinc-800 text-zinc-400 px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-widest">{selectedProduct.condition} Condition</span>
               </div>
-              <div className="text-5xl font-black mt-10 text-red-600 tracking-tighter">Rs. {selectedProduct.price.toLocaleString()}</div>
+              <div className="text-4xl font-black mt-10 text-red-600 tracking-tighter uppercase italic">Price: Message to Ask</div>
               <div className="mt-12 space-y-6">
                 <p className="text-zinc-400 text-lg leading-relaxed">{selectedProduct.description}</p>
                 <div className="p-8 bg-zinc-900 rounded-[2rem] border-l-8 border-green-500 shadow-xl">
-                  <h4 className="text-green-500 font-black uppercase tracking-widest text-sm flex items-center gap-2">🎥 WhatsApp Verification</h4>
-                  <p className="text-sm text-zinc-300 font-bold mt-2">100% Guaranteed Branded. USED Stock.</p>
-                  <p className="text-xs text-zinc-500 mt-2 leading-relaxed italic">Pehle video dekhen phir pay karen. No surprises!</p>
+                  <h4 className="text-green-500 font-black uppercase tracking-widest text-sm flex items-center gap-2">🎥 WhatsApp Inquiry</h4>
+                  <p className="text-sm text-zinc-300 font-bold mt-2">Confirm current price & get your verification video.</p>
+                  <p className="text-xs text-zinc-500 mt-2 leading-relaxed italic">Direct message for the best discounted rate!</p>
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-4 mt-12">
-                <a href={`${WHATSAPP_LINK}?text=I want to see the video for ${selectedProduct.name}`} target="_blank" className="bg-green-600 text-center py-6 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl hover:bg-green-500 transition active:scale-95">Request Video</a>
-                <button onClick={() => setShowCheckout(true)} className="bg-white text-black py-6 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl hover:bg-zinc-200 transition active:scale-95">Order Now - COD</button>
+                <a href={`${WHATSAPP_LINK}?text=Assalam o Alaikum! I'm interested in ${selectedProduct.name}. What is the price and can I see the video?`} target="_blank" className="bg-green-600 text-center py-6 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl hover:bg-green-500 transition active:scale-95">Ask Price on WhatsApp</a>
+                <button onClick={() => setShowCheckout(true)} className="bg-white text-black py-6 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl hover:bg-zinc-200 transition active:scale-95">Pre-Order Now</button>
               </div>
             </div>
           </div>
@@ -218,8 +227,8 @@ const App: React.FC = () => {
           {orderComplete ? (
             <div className="text-center py-24 bg-zinc-900 rounded-[3rem] border border-green-500 shadow-2xl animate-in zoom-in duration-300">
               <div className="text-7xl mb-8">✅</div>
-              <h2 className="text-5xl font-brand italic uppercase mb-4 tracking-tighter">Order Placed!</h2>
-              <p className="text-zinc-400 font-bold mb-10 italic px-10">We have received your details. Redirecting to WhatsApp for your product video...</p>
+              <h2 className="text-5xl font-brand italic uppercase mb-4 tracking-tighter">Order Sent!</h2>
+              <p className="text-zinc-400 font-bold mb-10 italic px-10">We have received your pre-order. Redirecting to WhatsApp to confirm the price and video...</p>
               <button onClick={handleBackToStore} className="bg-red-600 px-12 py-5 rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-red-600/20 active:scale-95 transition">Return to Store</button>
             </div>
           ) : (
@@ -227,22 +236,22 @@ const App: React.FC = () => {
               <button onClick={() => setShowCheckout(false)} className="mb-10 flex items-center gap-2 text-zinc-500 font-black uppercase text-xs tracking-widest hover:text-white transition">← Back</button>
               <form onSubmit={handlePlaceOrder} className="bg-zinc-900 p-10 rounded-[2.5rem] border border-white/5 space-y-8 shadow-2xl">
                 <div>
-                  <h2 className="text-4xl font-brand italic uppercase tracking-tighter">Delivery Details</h2>
-                  <p className="text-zinc-500 font-bold uppercase text-[10px] tracking-[0.2em] mt-2">Cash on Delivery - All Pakistan</p>
+                  <h2 className="text-4xl font-brand italic uppercase tracking-tighter">Pre-Order Details</h2>
+                  <p className="text-zinc-500 font-bold uppercase text-[10px] tracking-[0.2em] mt-2">Price will be confirmed on WhatsApp</p>
                 </div>
                 <div className="space-y-4">
                     <input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full bg-black border border-white/10 rounded-2xl px-6 py-5 focus:border-red-600 outline-none transition text-white" placeholder="Full Name" />
                     <input required type="tel" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full bg-black border border-white/10 rounded-2xl px-6 py-5 focus:border-red-600 outline-none transition text-white" placeholder="WhatsApp Number (03xxxxxxxxx)" />
                     <input required value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} className="w-full bg-black border border-white/10 rounded-2xl px-6 py-5 focus:border-red-600 outline-none transition text-white" placeholder="City" />
-                    <textarea required value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className="w-full bg-black border border-white/10 rounded-2xl px-6 py-5 focus:border-red-600 outline-none transition h-32 text-white resize-none" placeholder="Full Address for Courier..." />
+                    <textarea required value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className="w-full bg-black border border-white/10 rounded-2xl px-6 py-5 focus:border-red-600 outline-none transition h-32 text-white resize-none" placeholder="Full Address for Delivery..." />
                 </div>
-                <div className="bg-red-600/10 p-6 rounded-2xl border border-red-600/20 text-[10px] text-red-500 font-black uppercase tracking-widest">⚠️ Note: Our team will WhatsApp you the verification video before dispatching.</div>
+                <div className="bg-red-600/10 p-6 rounded-2xl border border-red-600/20 text-[10px] text-red-500 font-black uppercase tracking-widest">⚠️ Note: We will confirm the price and send the verification video before dispatching.</div>
                 <button 
                   type="submit" 
                   disabled={isSubmitting}
                   className={`w-full bg-red-600 py-6 rounded-2xl font-brand italic uppercase text-2xl shadow-xl shadow-red-600/20 transition active:scale-[0.97] ${isSubmitting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-red-500'}`}
                 >
-                  {isSubmitting ? 'Sending Order...' : `Confirm Rs. ${selectedProduct?.price.toLocaleString()}`}
+                  {isSubmitting ? 'Sending Pre-Order...' : `Confirm Pre-Order`}
                 </button>
               </form>
             </>

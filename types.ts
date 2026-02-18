@@ -1,5 +1,5 @@
 
-export type Category = 'Caps' | 'Shoes';
+export type Category = string;
 
 export interface Product {
   id: string;
